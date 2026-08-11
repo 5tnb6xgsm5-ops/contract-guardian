@@ -119,7 +119,7 @@
 
 ```
 contract-guardian/
-├── SKILL.md                        ← 主文档:8步工作流 + 触发词 + 核心原则(v2.6)
+├── SKILL.md                        ← 主文档:8步工作流 + 触发词 + 核心原则(v2.8)
 ├── README.md                       ← 本文件
 ├── LICENSE                         ← CC BY-SA 4.0
 ├── references/                     ← 审查时按需查阅的"弹药库"
@@ -127,8 +127,12 @@ contract-guardian/
 │   ├── red-lines.md                ← 全局红线13条(不可接受条款)
 │   ├── review-playbooks.md         ← 分类型审查维度(买卖/租赁/知产等)+ 示范文本速查
 │   ├── pitfalls-library.md         ← 实战坑库(双杀结构/签约矛盾/法条误用/税务坑)
+│   ├── ip-clauses.md               ← 知产条款14条专用审查清单
 │   ├── cold-start.md               ← 无匹配类型时的冷启动访谈清单
-│   └── quality-gate.md             ← 质量门禁12项(Verifier对抗核验用)
+│   ├── quality-gate.md             ← 质量门禁12项(Verifier对抗核验用)
+│   └── integration.md              ← 可选MCP增强端口(企查查/北大法宝)接入指引
+├── scripts/
+│   └── verify_gate.py              ← 代码门禁:7项机械检查(含4个P0),先于Verifier运行
 └── examples/                       ← 实测证据(真实跑通的完整案例)
     ├── 测试合同-设备买卖合同.md     ← 输入:带6处典型坑的测试合同
     ├── 示例-Verifier核验报告.md     ← 过程:Verifier对抗核验抓到的盲区全记录
