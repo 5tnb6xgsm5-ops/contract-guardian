@@ -2,7 +2,7 @@
 name: contract-guardian
 description: 审查合同并出具带法条依据和执业安全防护的审查意见,覆盖从定性到交付的完整工作流。当用户说「审合同」「帮我看这份合同」「审查这份协议」「这份合同有没有坑」时触发。内置示范文本对标、结构预检、红线扫描、按合同类型(买卖/租赁/借款/服务/承揽/知产)专项审查、法条锚定、多Agent对抗核验(独立Verifier复核)、防背锅三件套产出。法条库/红线/审查手册全内置,文本审查零外部依赖;docx原格式批注需调用docx-clause-insert(缺失时自动降级为文本版),多Agent对抗核验需宿主支持spawn子Agent。预留企查查/北大法宝MCP可选增强端口(主体资信与法条时效核验,缺失自动降级,首次使用引导配置)。 由 contract-review 路由到达，不直接触发
 agent_created: true
-version: 2.8.0
+version: 2.9.0
 load: on_demand
 category: legal
 ---
