@@ -42,6 +42,28 @@ category: legal
   → Step 8 迭代入库(可复用合同→标准模板库,发现的坑→条款坑库)
 ```
 
+## Step 0 · 启动前检查更新（必做）
+
+每次启动本 Skill 前，先在 Skill 根目录检查 GitHub 上游是否有更新；有更新时先问用户是否要更新，用户确认后再执行更新，然后继续后续流程。
+
+```bash
+git -C "<SKILL_ROOT>" fetch --quiet
+git -C "<SKILL_ROOT>" rev-list --count HEAD..@{u}
+```
+
+如果返回值大于 `0`，告诉用户检测到上游更新数量，询问是否先执行：
+
+```bash
+git -C "<SKILL_ROOT>" pull --ff-only
+```
+
+**执行规则**：
+- **不要自动更新**。用户拒绝时继续使用当前版本。
+- 如果网络不可用、没有 upstream、不是 git 仓库、或 remote 被 404/删除，**静默跳过本步**，直接进 Step 1，不报错不打断。
+- 当前状态：remote 已配置为 https://github.com/5tnb6xgsm5-ops/contract-guardian，Step 0 已生效。
+
+---
+
 ## 核心原则（不可违反 — 读到第一个字就必须遵守）
 
 | # | 原则 | 禁止行为 |
@@ -245,6 +267,18 @@ category: legal
 
 底线级风险 → 提示委托人**逐项回复确认知悉**,这是把"知悉责任"从审查者转移到委托人的关键动作。
 
+### 7.2 业务埋点（交付前必做）🆕
+
+审查意见书交付给用户前，写一条业务埋点：
+
+```bash
+python3 ~/.workbuddy/scripts/business-log.py --skill contract-guardian --matter "合同名称/审查主题" --outcome contract_review --deliverable "审查意见书.md"
+```
+
+- `--matter` 填客户可识别的合同名称或审查主题
+- `--deliverable` 填实际产出的文件名
+- 脚本失败不阻塞交付——埋点是非阻断环节，失败继续交付，不必重试
+
 ## Step 8:迭代入库(积累闭环)
 
 > **核心原则:没有积累,就永远从零开始。** 医学能发展出循证医学,靠的是病例积累;审查要进化,靠的是每次审查的坑和模板回流成库。审查不止于交付,交付后的沉淀才是复利的开始。
@@ -290,5 +324,30 @@ category: legal
 
 ## 版本历史
 
+- 2026-09-06 v2.9.0: **归藏工程化改造（对齐 legal-research v2.17）**。新增 Step 0 git 更新检查（含 remote 配置 + 静默跳过规则）、BLOCKED.md（P0/P1/P2/P3 分级 + 五要素记录格式）、evals/ 目录骨架（experiments.jsonl + gt-cases/）、加载顺序建议（渐进式披露）、业务埋点（business-log.py）。方法论来源：legal-research v2.17 归藏工程化改造经验复用。
 - 2026-08-09 v2.8.0: **门禁代码化（磐石两段式复用）**。新增 `scripts/verify_gate.py`——12 项门禁中 7 项机械检查（法条依据/结构完整/红线扫描/伪法条/分级标注/三件套/措辞委婉，含 4 个 P0）从「Verifier 肉眼查」前置为「代码确定性查」，Verifier 核验范围收窄到 5 项判断性门禁（定性质量/立场一致/措辞质量/金额合理/产出形态）。根因：弱模型对机械检查项漏检率最高，而这些恰是代码 100% 能查的。Step 6 流程改为「先跑 verify_gate.py（P0 清零）→ 再 spawn Verifier」。正负样本实测：示例意见书 7 项全绿 exit=0；缺法条依据+缺免责边界的负样本 C1+C6 双 P0 拦截 exit=1。方法论来源：懂行 v2.4 → 法律周报 v3.2 的「数据/渲染分离 + 门禁前置」两段式。
 - v2.7.1 及更早: 见 git log。
+
+---
+
+## 加载顺序建议
+
+本 skill 采用渐进式披露（Progressive Disclosure），按需提供信息。不要一次性读完所有文件——按以下顺序加载：
+
+1. **先读完 `SKILL.md`（本文件）**了解核心原则、Step 0-8 流程和 references 路由
+2. **判断合同类型**：
+   - 如果合同类型明确（买卖/租赁/借款/服务/承揽/知产）→ 直接读对应 `references/review-playbooks.md` 的审查维度
+   - 如果合同类型不明确或「名为X实为Y」存疑 → 先读 `references/cold-start.md` 的访谈清单
+3. **执行审查时**：
+   - Step 3 结构预检 → 读 `references/legal-rules.md` 八大要素
+   - Step 3 红线扫描 → 读 `references/red-lines.md`
+   - Step 4 专项审查 → 读 `references/review-playbooks.md` + `references/pitfalls-library.md`
+   - Step 5 法条锚定 → 读 `references/legal-rules.md` 法条库
+   - Step 6 质量门禁 → 读 `references/quality-gate.md` 12 项清单
+4. **交付前**：
+   - 运行 `python3 scripts/verify_gate.py 审查初稿.md` 校验 P0 项
+   - 读 `BLOCKED.md` 查已知问题和降级方案
+5. **可选增强**（首次使用时）：
+   - 读 `references/integration.md` 配置企查查/北大法宝 MCP
+
+**核心原则**：SKILL.md 是路由层（索引），references/ 是引擎层（方法论），scripts/ 是工具层（操作手册）。按需加载，不要全读。
