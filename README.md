@@ -22,7 +22,7 @@
 
 > **依赖说明(诚实版)**:法条库/红线/审查手册全内置,**文本合同审查零外部依赖**,装上就能用。两项增强能力需要环境支持,缺失时自动降级、不卡死:
 > - **docx 原格式批注** → 需 `docx-clause-insert` skill;没有则降级为"按条款号对应的文本意见书"。
-> - **多 Agent 对抗核验** → 需宿主支持 spawn 子 Agent(WorkBuddy/Claude Code 等);没有则降级为内置 12 项门禁自检。
+> - **多 Agent 对抗核验** → 需宿主支持 spawn 子 Agent(WorkBuddy/Claude Code 等)；无此能力时无法完成独立复核，会明确告知并停在「未验证」状态，不自动降级为自检。
 
 ---
 
@@ -46,9 +46,9 @@
 
 ---
 
-## 一个真实的例子
+## 一个示例
 
-输入一份《设备买卖合同》(买方立场),它发现了**6 处红线**:
+下面用一份**合成测试合同**（非真实交易）《设备买卖合同》(买方立场)演示,它发现了**6 处红线**:
 
 - 第二条"货到后付款"没期限 → 【底线】应改"验收合格后15日内付,不合格拒付"
 - 第五条违约金 50% → 【底线】畸高,且**乙方一旦违约要赔 125 万**
@@ -66,7 +66,7 @@
 
 ## 触发方式
 
-对 AI 说这些话时会自动加载:
+本 skill 不直接由用户话术触发——用户说这些话时由 `contract-review` 统一入口承接并路由到本 skill:
 
 - "帮我审这份合同"
 - "帮我看下这份协议有没有坑"
@@ -119,24 +119,29 @@
 
 ```
 contract-guardian/
-├── SKILL.md                        ← 主文档:8步工作流 + 触发词 + 核心原则(v2.8)
-├── README.md                       ← 本文件
-├── LICENSE                         ← CC BY-SA 4.0
-├── references/                     ← 审查时按需查阅的"弹药库"
-│   ├── legal-rules.md              ← 法条规则库:无效情形/八大要素/五大高频坑
-│   ├── red-lines.md                ← 全局红线13条(不可接受条款)
-│   ├── review-playbooks.md         ← 分类型审查维度(买卖/租赁/知产等)+ 示范文本速查
-│   ├── pitfalls-library.md         ← 实战坑库(双杀结构/签约矛盾/法条误用/税务坑)
-│   ├── ip-clauses.md               ← 知产条款14条专用审查清单
-│   ├── cold-start.md               ← 无匹配类型时的冷启动访谈清单
-│   ├── quality-gate.md             ← 质量门禁12项(Verifier对抗核验用)
-│   └── integration.md              ← 可选MCP增强端口(企查查/北大法宝)接入指引
+├── SKILL.md / README.md / LICENSE / BLOCKED.md / .gitignore
+├── references/                       ← 审查时按需查阅的"弹药库"（10 个 md + gate-spec.json + 指纹）
+│   ├── legal-rules.md                ← 法条规则库：无效情形/八大要素/高频坑
+│   ├── red-lines.md                  ← 全局红线基集 13 条
+│   ├── red-lines-extensions.md       ← 服务器超集 2 条（本机不启用）
+│   ├── review-playbooks.md           ← 分类型审查维度（买卖/租赁/借款/服务/承揽/知产等）
+│   ├── pitfalls-library.md           ← 实战坑库
+│   ├── ip-clauses.md                 ← 知产条款专用审查清单
+│   ├── labor-playbook.md             ← 劳动合同专项（全国层）
+│   ├── labor-playbook-zj.md          ← 劳动合同•浙江地方口径层
+│   ├── cold-start.md                 ← 冷启动访谈清单
+│   ├── quality-gate.md               ← 质量门禁 12 项（Verifier 对抗核验用）
+│   ├── integration.md                ← 可选 MCP 增强端口接入指引
+│   ├── gate-spec.json                ← 门禁判定口径唯一来源
+│   └── .fingerprint.json             ← references 完整性指纹（verify_references.py 维护）
 ├── scripts/
-│   └── verify_gate.py              ← 代码门禁:7项机械检查(含4个P0),先于Verifier运行
-└── examples/                       ← 实测证据(真实跑通的完整案例)
-    ├── 测试合同-设备买卖合同.md     ← 输入:带6处典型坑的测试合同
-    ├── 示例-Verifier核验报告.md     ← 过程:Verifier对抗核验抓到的盲区全记录
-    └── 示例输出-审查意见书.md       ← 输出:修复后的完整审查意见书
+│   ├── verify_gate.py                ← 代码门禁（7 项机械检查，先于 Verifier 运行）
+│   ├── classify_contract.py          ← 合同类型路由器初判
+│   ├── gen_rules.py                  ← 生成服务器用 red-lines.json
+│   ├── verify_consistency.py         ← 两端一致性静态校验（需 --server-dir）
+│   └── verify_references.py          ← references 指纹校验（stamp / check）
+├── evals/                            ← 评测与进化记录（experiments.jsonl）
+└── examples/                         ← 合成测试合同 + 核验报告 + 审查意见书示例
 ```
 
 ---
@@ -152,7 +157,7 @@ contract-guardian/
 你可以自由使用、修改、商用本 skill,但须遵守两条:
 
 1. **署名**——必须署名原作者"吴超庆(吴律)",并标明是否作了修改;
-2. **相同方式共享**——如果你基于本 skill 改进、再创作,衍生作品必须以相同的 CC BY-SA 4.0 协议开源分发,不得闭源。
+2. **相同方式共享**——如果你把基于本 skill 的修改/演绎作品**向外分发**，须采用相同或兼容许可并标明修改；纯内部修改不产生公开分发义务。
 
 即:可以拿去用、拿去改、拿去赚钱,但**改了也得开源回馈社区,并署名来源**。
 

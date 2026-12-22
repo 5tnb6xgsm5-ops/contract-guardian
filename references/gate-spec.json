@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "purpose": "两端共享的门禁判定语义参数。本机 verify_gate.py（跑 Markdown 意见书）与服务器 contractReview.js 的 codeGate（跑 JSON）载体不同、检测方式各自实现，但**判定口径必须一致**；本文件是这些口径的唯一来源。",
+    "single_source_of_truth": "本文件（references/gate-spec.json）",
+    "version": "1.0.0",
+    "established": "2026-09-11",
+    "background": "2026-09-11 一致性复核发现两端门禁各自演化：C2 服务器漏核八大要素、C3 漏查红线条款定位、C4/C5 语义完全错位、C6 缺第三件、C7 词表不同。收口为本文件。"
+  },
+  "checks": [
+    { "id": "C1", "name": "法条依据", "level": "P0", "scope": "底线/重点意见" },
+    { "id": "C2", "name": "结构完整性", "level": "P0", "scope": "全篇" },
+    { "id": "C3", "name": "红线扫描", "level": "P0", "scope": "全篇 + 每位命中项" },
+    { "id": "C4", "name": "伪法条/未标待核", "level": "P1", "scope": "各意见的[依据]/legal_basis" },
+    { "id": "C5", "name": "分级标注", "level": "P1", "scope": "各意见段" },
+    { "id": "C6", "name": "防背锅三件套", "level": "P0", "scope": "首部 + 尾部" },
+    { "id": "C7", "name": "措辞委婉", "level": "P2", "scope": "修改建议措辞" }
+  ],
+  "levels": ["底线", "重点", "建议", "提示"],
+  "core_levels": ["底线", "重点"],
+  "elements": ["当事人", "标的", "数量", "质量", "价款", "履行", "违约", "争议解决"],
+  "statute_pattern": "《[^》]+》\\s*第[0-9]+(?:[-–—][0-9]+)?(?:、[0-9]+)*条",
+  "pending_terms": ["[待核]", "待核"],
+  "source_level_allowed": ["法源", "检索确认", "待核"],
+  "harsh_words": ["不接受", "必须删除", "坚决不同意", "坚决拒绝", "绝对不能", "一律无效"],
+  "harsh_words_provenance": {
+    "base": ["不接受", "必须删除", "坚决不同意", "坚决拒绝"],
+    "server_extension": ["绝对不能", "一律无效"],
+    "note": "server_extension 为服务器原词表独有；经 2026-09-11 复核确认示例意见书零命中，并入后本机行为无回归。并入理由：P2 为提示级，词表取并集只能更严，不会放过真实问题；两端取并集才能保证口径完全一致。"
+  },
+  "triple_protection": ["留痕声明", "免责边界", "底线确认提示"],
+  "notes": {
+    "carrier_specific": "段落定位方式（Markdown 找「结构预检」小节 / JSON 查 structure_check 字段）属载体差异，各自实现，不进本规格。本规格只管判定口径。",
+    "negative_control": "改动本文件即改两端门禁口径，必须同时重跑两端测试（本机 verify_gate.py + 服务器 node test_contract_gate.js）。"
+  }
+}

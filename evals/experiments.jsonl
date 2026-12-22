@@ -1,1 +1,1 @@
-[]
+{"case_id": "case-001", "date": "2026-09-06", "input_summary": "某采购合同真实样本审查（已脱敏：客户名称与合同编号略，乙方/供货方立场）", "contract_type": "买卖", "failure_type": "SkillDefect", "failure_desc": "verify_gate.py 解析器只识别行首【底线/重点/建议/提示】标记，worker 用 ### 【底线】标题格式写意见段时全部漏读（C1 显示 0 条、C5 报 18 处游离），代码门禁出现假阴性", "expected": "SKILL.md 明确意见段格式约束（行首直接【底线】不带 markdown 标题前缀），或 verify_gate.py 兼容 ### 前缀", "severity": "P1", "status": "fixed", "fix_version": "v2.9.1"}

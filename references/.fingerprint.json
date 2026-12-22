@@ -1,0 +1,14 @@
+{
+ "cold-start.md": "f616d63868c8fef6e07df8e41a0f2abb124d340b235ca323b4efef48dad6720b",
+ "gate-spec.json": "20a9383ee6e3d93a43de71046cd933ff561643ce0f96579906ba382eb05812e9",
+ "integration.md": "1c052079a5a07be105a5279ad2fe07d3996e56f09b9feccc18ac979e96c26c9c",
+ "ip-clauses.md": "7836a8d81557c579fe83384dfe976c0e9bd6bc1ce9bfe75d94e36f10145f4301",
+ "labor-playbook-zj.md": "bf9404bf4c7d9ad2ea3a160ffe78c5a87698eca25bd88dc60c338a434f26a415",
+ "labor-playbook.md": "1fe8889e559bd826cc2b39306510cd6402edf4e988373877e264dbbc0033a28f",
+ "legal-rules.md": "6bdb48217a90898ca272a2005fa890efe3f5d6ceaae273fb8658ea6aad41a609",
+ "pitfalls-library.md": "3dade59b66cb5ea850c6694c73a69810894ce98b34105b076a780a20b29aadd4",
+ "quality-gate.md": "e36f97063c9c4d5446d7d1a5ce1288b8b8dc3daca30c3617c007b2712db3b78f",
+ "red-lines-extensions.md": "a8931f19e3d25715774d53545b13dc740a3fe354e201346acd11f2706134312a",
+ "red-lines.md": "76754fd0da906d26b86acda1e84afb73bd891782670d8da85bcfad5485adf0a4",
+ "review-playbooks.md": "dd2444b9669683ec9cdb69f6ffe86b0c7f08e0042399947160ccb99ea01d0097"
+}

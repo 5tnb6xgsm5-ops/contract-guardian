@@ -8,7 +8,7 @@
 evals/
 ├── README.md              ← 本文件
 ├── experiments.jsonl      ← 每次评测的实验记录（一行一条）
-├── gt-cases/              ← Ground Truth 案例库（积到 5+ case 后转 GT）
+├── gt-cases/              ← Ground Truth 案例库（积到 5+ case 后转 GT；未建时该目录可不存在）
 └── results.tsv            ← 评测结果汇总（可选，后期添加）
 ```
 
