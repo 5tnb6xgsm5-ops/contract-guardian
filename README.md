@@ -5,6 +5,7 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-22c55e)](https://docs.anthropic.com/en/docs/claude-code/skills)
 [![自包含](https://img.shields.io/badge/%E8%87%AA%E5%8C%85%E5%90%AB-zero--config-blue)](references/legal-rules.md)
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/license-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
+[![version](https://img.shields.io/badge/version-v2.10.3-7c5e3e)](https://github.com/5tnb6xgsm5-ops/contract-guardian/releases)
 
 > **它和普通"AI 审合同"最大的不同**:普通工具只告诉你"这条有问题";它告诉你"依据《民法典》第X条,这条有问题,改成这样",并且每条底线意见都经**独立 Verifier 二次复核**——自己阅卷查不出盲区,换人复核才查得出。
 
@@ -51,12 +52,12 @@
 下面用一份**合成测试合同**（非真实交易）《设备买卖合同》(买方立场)演示,它发现了**6 处红线**:
 
 - 第二条"货到后付款"没期限 → 【底线】应改"验收合格后15日内付,不合格拒付"
-- 第五条违约金 50% → 【底线】畸高,且**乙方一旦违约要赔 125 万**
+- 第五条违约金 50% → 【底线】畸高,且**乙方一旦违约要赔 60 万**
 - 第六条"甲方所在地管辖" → 【底线】异地诉讼成本高,应争取己方所在地
 
 更关键的是**对抗核验**环节:初审(Worker)审完后,一个**独立的 Verifier 子 Agent** 不看初审思路、只拿初稿对着原合同挑刺,真的抓到了初审的盲区——
 
-> Verifier 发现:初审把"违约金 50%"的风险写反了(从索赔方视角),没站在买方立场写"自己要赔 125 万";还点破"付款无期限 + 随时解除 + 无上限索赔"是**三条款联动的复合陷阱**——分开看都是坑,组合起来最致命。
+> Verifier 发现:初审把"违约金 50%"的风险写反了(从索赔方视角),没站在买方立场写"自己要赔 60 万";还点破"付款无期限 + 随时解除 + 无上限索赔"是**三条款联动的复合陷阱**——分开看都是坑,组合起来最致命。
 
 **这就是"换人复核"的价值:你不知道你不知道什么,但复核者能看见。**
 
@@ -120,7 +121,7 @@
 ```
 contract-guardian/
 ├── SKILL.md / README.md / LICENSE / BLOCKED.md / .gitignore
-├── references/                       ← 审查时按需查阅的"弹药库"（10 个 md + gate-spec.json + 指纹）
+├── references/                       ← 审查时按需查阅的"弹药库"（11 个 md + gate-spec.json + 指纹）
 │   ├── legal-rules.md                ← 法条规则库：无效情形/八大要素/高频坑
 │   ├── red-lines.md                  ← 全局红线基集 13 条
 │   ├── red-lines-extensions.md       ← 服务器超集 2 条（本机不启用）

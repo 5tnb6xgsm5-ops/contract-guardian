@@ -1,6 +1,6 @@
-# 知产条款专用审查清单（自 ip-clause-review 并入，2026-07-28）
+# 知产条款专用审查清单（自作者旧作 ip-clause-review 并入，2026-07-28）
 
-> 仅迁移原 ip-clause-review §128-155 的专用审查清单。工作流/Handoff 部分与 guardian Step 4 重复，不迁入。
+> 迁移自作者本人旧 skill `ip-clause-review`（v1.0，同作者、同 CC BY-SA 4.0 许可）§128-155 的专用审查清单；工作流/Handoff 部分与 guardian Step 4 重复，不迁入。
 
 ## 专利条款
 

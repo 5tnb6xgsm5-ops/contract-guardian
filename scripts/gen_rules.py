@@ -133,7 +133,7 @@ def build():
     if len(base) != EXPECTED_BASE_COUNT:
         raise SystemExit(
             f"基集条目数异常：期望 {EXPECTED_BASE_COUNT}，实际 {len(base)}"
-            f"（改动基集需同步更新本脚本的 EXPECTED_BASE_COUNT 并与石头确认）"
+            f"（改动基集需同步更新本脚本的 EXPECTED_BASE_COUNT 并与维护者确认）"
         )
 
     return {
