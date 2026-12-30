@@ -49,6 +49,7 @@ category: legal
 | `private_policy` | 入口的私有红线 / 立场纪律（仅 routed 生效） |
 | `rules_overlay` | 入口本地规则库覆盖（如有，优先于内置库；standalone 仅用内置库） |
 | `output_policy` | 产出要求（是否要 DOCX 等） |
+| `coverage_required` | 入口按合同类型要求的必查维度 id 列表（来自 contract-review 的 coverage-matrix.json）；routed 模式必须逐项在 `coverage` 中回复 |
 
 **routed 模式纪律**：
 - 已提供的 `stance` / `clarifications` / `industry_report` 直接复用，不重复向用户提问；
@@ -129,9 +130,9 @@ python3 "<SKILL_ROOT>/scripts/verify_references.py" check
 
 ### 0.0 能力盘点(首次使用时,可选增强端口)
 
-首次使用时,主动做一次能力盘点——**核心审查零依赖,但以下两个可选 MCP 能增强两个环节**。用 `references/integration.md` 的引导话术询问/探测:
+首次使用时,主动做一次能力盘点——**核心审查零依赖,但以下两个可选 MCP 能增强两个环节**。用 `references/integration.md` 的引导话术问用户是否同意启用——**用户明确同意（opt-in）才调用；未同意一律不探测、不调用**:
 
-| 可选端口 | 增强哪个环节 | 有就用,没有就降级 |
+| 可选端口 | 增强哪个环节 | 用户同意才用，未同意/没有就降级 |
 |---------|------------|------------------|
 | 企查查类工商查询 MCP | 主体审查(Step 3/4) | 实时核实对方工商登记/失信/涉诉;无则提示人工核实并标[待核实] |
 | 北大法宝类法律数据库 MCP | 法条核验(Step 5) | 实时核验法条时效/最新司法解释;无则用内置库,时效敏感条款标[待核] |
@@ -199,8 +200,8 @@ python3 "<SKILL_ROOT>/scripts/classify_contract.py" --file <合同文本> --out 
 **结构预检**:对照该类合同必备条款(八大要素,见 `references/legal-rules.md`),列出缺失清单。缺 3 项以上,先提示补充再审。
 
 **主体审查**:核对双方主体资格、资质、授权。
-- **有企查查类 MCP** → 实时核实对方工商登记、经营异常、失信名单、涉诉、股权结构,结果标 `[检索确认]`;
-- **无** → 提示委托人自行核实(企查查/国家企业信用信息公示系统),标 `[待核实]`。详见 `references/integration.md` 端口一。
+- **有企查查类 MCP 且用户已明确同意（opt-in）** → 实时核实对方工商登记、经营异常、失信名单、涉诉、股权结构,结果标 `[检索确认]`;
+- **无 / 未同意** → 提示委托人自行核实(企查查/国家企业信用信息公示系统),标 `[待核实]`。详见 `references/integration.md` 端口一。
 
 **全局红线扫描**:扫 `references/red-lines.md` 中的不可接受条款(管辖到对方所在地、单方解除权仅给对方、违约金畸高等)。命中红线 → 标 🔴,在意见书顶部红色警告区展示。红线触及不终止审查,但必须显著提示。
 
@@ -229,8 +230,8 @@ python3 "<SKILL_ROOT>/scripts/classify_contract.py" --file <合同文本> --out 
 每条**底线/重点**级意见,从 `references/legal-rules.md` 找对应法条,标注:`[依据]《民法典》第X条:[要旨]`。规则库未覆盖的,标注 `[待核]` 并说明凭一般法学知识,**不得伪装成确定法条**。
 
 **法条时效核验(涉时效敏感法条时)**:
-- **有北大法宝类 MCP** → 实时核验法条是否现行有效、有无最新修订/司法解释,结果标 `[检索确认]`。**必须核验的情形**:涉 2023 新《公司法》、涉近年新颁司法解释、用户对时效存疑时;
-- **无** → 用内置法条库,时效敏感条款标 `[待核·建议核验法条时效]`。详见 `references/integration.md` 端口二。
+- **有北大法宝类 MCP 且用户已明确同意（opt-in）** → 实时核验法条是否现行有效、有无最新修订/司法解释,结果标 `[检索确认]`。**必须核验的情形**:涉 2023 新《公司法》、涉近年新颁司法解释、用户对时效存疑时;
+- **无 / 未同意** → 用内置法条库,时效敏感条款标 `[待核·建议核验法条时效]`。详见 `references/integration.md` 端口二。
 
 **法条效力核验四步（引用前强制，v2.11.0 自 contract-review 迁入）**：
 
@@ -381,32 +382,45 @@ python3 ~/.workbuddy/scripts/business-log.py --skill contract-guardian --matter 
 
 ### 7.3 审查结果 JSON（routed 模式交接契约，v2.11.0）
 
-routed 模式在 `审查初稿.md` 之外必须写一份 `审查结果.json`（UTF-8，字段名固定），供入口做验收与交付：
+routed 模式在 `审查初稿.md` 之外必须写一份 `审查结果.json`（UTF-8，字段名固定，值对齐 `contract-review/references/review-schema.md`；入口用 `contract-review/scripts/adapt_guardian_result.py` 机械转成 `review.draft.json`，不做语义改写）：
 
 ```json
 {
   "result_contract_version": 1,
   "contract_type": "买卖",
   "stance": "买方",
+  "verdict": "需改",
+  "notes": "",
+  "disclaimer": true,
   "issues": [
-    {"id": "I-01", "level": "底线", "clause": "第五条", "issue": "……", "basis": "《民法典》第585条", "suggestion": "……"}
+    {
+      "clause": "第五条",
+      "quote": "……（原文逐字摘录；缺失条款留空）……",
+      "level": "底线",
+      "problem": "……（事实与风险，事实和推断分开）……",
+      "revision": "……（可直接采用的修改文本）……",
+      "anchor": "[法源]《民法典》第585条：……"
+    }
   ],
-  "missing": [{"dimension": "……", "note": "……"}],
+  "missing": [],
   "red_lines": [],
-  "coverage": {"covered": ["……"], "missing": ["……"], "na": ["……"]},
-  "clarifications": [{"question": "……", "answer": null}],
-  "disclaimer": "……",
+  "clarifications": [],
+  "coverage": {
+    "general.parties": {"status": "covered", "issues": [1]},
+    "general.quantity": {"status": "na", "issues": [], "reason": "……"}
+  },
   "verification_report": {"gate_p0": 0, "gate_p1": 0, "verifier_p0": 0, "verifier_verdict": "通过"},
   "artifacts": {"draft": "审查初稿.md"}
 }
 ```
 
-- `result_contract_version` 固定为 `1`（契约版本；变更字段时递增）；
-- `issues[].level` 只用 底线 / 重点 / 建议 / 提示；`basis` 为空的底线/重点 issue 视同未通过门禁；
-- `coverage` 与审查意见书「覆盖层级」一致（covered / missing / na），missing 不得静默为空；
+- `result_contract_version` 固定 `1`（改字段时递增）；`verification_report` / `artifacts` 是 guardian 的交接元信息，入口转换时剥离（原样留在 `审查结果.json` 备查）；
+- `verdict` 只用 `可签` / `需改` / `需改（重大）`；`notes` 字符串；`disclaimer` 布尔（意见书是否含完整免责边界）；
+- `issues[]` 六字段固定：`clause` / `quote` / `level` / `problem` / `revision` / `anchor`——`level` 只用 **底线 / 重点 / 建议**（原「提示」级并入「建议」，routed 模式不得输出「提示」）；`quote` 必须逐字摘自原合同（缺失条款留空）；底线/重点的 `revision` 必须非空；`anchor` 为法源名称+条号+要旨，未走完 Step 5 效力核验四步的以 `[待核]` 开头；
+- `coverage`：按入口在 routed 上下文传的 `coverage_required`（维度 id 列表，来自 contract-review 的 coverage-matrix.json）逐项填写 `{"<dimension_id>": {"status": "covered|missing|na", "issues": [1-based issue 序号], "reason": "na 必填"}}`；`covered` 必须关联 issue；`missing` 表示该维度未审查（直接阻断，不得静默为空）；`na` 必写 reason；
 - `verification_report` 如实填 Step 6 结果（verify_gate 与 Verifier 的 P0 数、Verifier 判定）；没跑不得写「通过」；
-- `clarifications` 里 `answer: null` 的条目表示需要入口向用户确认的遗留问题；
-- 入口按 `contract-review/references/review-schema.md` 转成私有生产契约；routed 模式不产最终 DOCX。
+- `clarifications` 里 `answer: null` 的条目表示需入口向用户确认的遗留问题；
+- routed 模式不产最终 DOCX；claims 抽取、coverage/citation 门禁、DOCX 由入口完成。
 
 ## Step 8:迭代入库(积累闭环)
 
@@ -470,7 +484,7 @@ routed 模式在 `审查初稿.md` 之外必须写一份 `审查结果.json`（U
 
 ## 版本历史
 
-- 2026-12-30 v2.11.0: **双模式与独立触发**。① description 去掉「仅由 contract-review 路由到达，不直接触发」→ 可直接触发；新增「两种调用模式（standalone / routed）」：上游上下文字段表 + routed 纪律；② 新增 7.3 审查结果 JSON 交接契约（`result_contract_version=1`），routed 模式 Step 7 只返回 `审查初稿.md` + `审查结果.json`（不产批注 DOCX、不写埋点），7.2 业务埋点限定 standalone；③ Step 5 并入原 contract-review 的法条效力核验四步（三字段 / 日期自算 / 同名检索 / 后法覆盖）与合同审查三项判断；④ 坑库复用计数移出 `pitfalls-library.md`（改记包外 `~/.workbuddy/state/contract-guardian/pitfall-usage.json`，按 `pit-01`…`pit-08` 稳定 ID），知识库继续受指纹保护；⑤ Step 0 更新检查补边界披露（只访问 GitHub、不上传合同、可关闭）；⑥ `references/integration.md` 的 MCP 调用改 opt-in（用户明确同意才调用）；⑦ 版本 2.11.0。
+- 2026-12-30 v2.11.0: **双模式与独立触发**。① description 去掉「仅由 contract-review 路由到达，不直接触发」→ 可直接触发；新增「两种调用模式（standalone / routed）」：上游上下文字段表 + routed 纪律；② 新增 7.3 审查结果 JSON 交接契约（`result_contract_version=1`），routed 模式 Step 7 只返回 `审查初稿.md` + `审查结果.json`（不产批注 DOCX、不写埋点），7.2 业务埋点限定 standalone；③ Step 5 并入原 contract-review 的法条效力核验四步（三字段 / 日期自算 / 同名检索 / 后法覆盖）与合同审查三项判断；④ 坑库复用计数移出 `pitfalls-library.md`（改记包外 `~/.workbuddy/state/contract-guardian/pitfall-usage.json`，按 `pit-01`…`pit-08` 稳定 ID），知识库继续受指纹保护；⑤ Step 0 更新检查补边界披露（只访问 GitHub、不上传合同、可关闭）；⑥ `references/integration.md` 的 MCP 调用改 opt-in（用户明确同意才调用）；⑦ 版本 2.11.0；⑧ 审查结果.json 字段对齐 contract-review 的 review-schema（verdict/notes/disclaimer 布尔、issues 六字段 clause/quote/level/problem/revision/anchor、level 只用底线/重点/建议、coverage 为维度 id → {status,issues,reason} 对象；routed 上下文增 coverage_required）；主流程 MCP 表述统一 opt-in（Step 0.0 表 / Step 3 / Step 5）。
 - 2026-12-22 v2.10.3: **公开适宜性复核修复（脱敏与出处）**。① 全包内部维护者代号统一改「维护者」；② `references/pitfalls-library.md` 去掉真实案件回溯标记（「真实案件实战」「2026-07」「第 2 轮审查」等），来源改「审查实践（已抽象）」；③ 示例合同参数改为更中性的合成演示值（当事方去城市名、型号 A-100、3 台、120 万元、审查日期 20XX 年 X 月 X 日；意见书/核验报告/README 同步更新 60 万元敞口），加强合成声明；④ `references/labor-playbook-zj.md` 去「顾问单位」表述；⑤ `references/ip-clauses.md` 注明迁移自作者本人旧作（同许可）；8.1 回流四闸补 huashu-mac-use（MIT）出处说明；⑥ `evals/experiments.jsonl` 措辞改「实践样本」；⑦ README 增版本徽章、references 数量改 11 个 md；SKILL 合同类型表被正文打断的行移出表格；⑧ references 指纹重新 stamp。
 
 - 2026-12-22 v2.10.2: **内容审核修复**。① `verify_gate.py`：C1 要求底线/重点意见的 [依据] 真含《法典》第N条（「待补」不再通过），且仅建议/提示的低风险意见书不误报；C2 限定在结构预检节内逐要素核状态；C3 要求红线扫描节位于逐条意见之前；C4 用内置法条库词表校验法典名/条号，库外引用须标 [待核]；C5 拦截逐条意见节内未分级段；各级别改从 `gate-spec.json` 的 `checks[].level` 读取。② Verifier 输入加「原合同」（与 README 一致）；触发边界统一为「仅由 contract-review 路由到达」；无子 Agent 能力时不降级自检、明确停在未验证；命令统一加 `<SKILL_ROOT>`；业务埋点改可选 + 匿名事项 ID。③ 法律表述：名实不符引合同编通则解释第 15 条；《仲裁法》更新为第 27-29 条（2026-03-01 施行）；违约金以损失为基准（删「合同总额 10%-30% 为司法标准」）；试用期解除/劳动争议程序/ LPR 四倍依据/保密条款效力/民法典第 157 条等按现行法改写。④ 示例改为「合成测试数据」并修正计数（底线 7 项、P1=3 项）、删「不建议按现状签署」替委托方决策的表述；evals 客户标识脱敏；README 文件结构与许可说明更新；`verify_consistency.py` 取消本机默认路径（`--server-dir` 必填）；references 指纹重打。
