@@ -5,7 +5,7 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-22c55e)](https://docs.anthropic.com/en/docs/claude-code/skills)
 [![自包含](https://img.shields.io/badge/%E8%87%AA%E5%8C%85%E5%90%AB-zero--config-blue)](references/legal-rules.md)
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/license-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-v2.10.3-7c5e3e)](https://github.com/5tnb6xgsm5-ops/contract-guardian/releases)
+[![version](https://img.shields.io/badge/version-v2.11.0-7c5e3e)](https://github.com/5tnb6xgsm5-ops/contract-guardian/releases)
 
 > **它和普通"AI 审合同"最大的不同**:普通工具只告诉你"这条有问题";它告诉你"依据《民法典》第X条,这条有问题,改成这样",并且每条底线意见都经**独立 Verifier 二次复核**——自己阅卷查不出盲区,换人复核才查得出。
 
@@ -67,12 +67,16 @@
 
 ## 触发方式
 
-本 skill 不直接由用户话术触发——用户说这些话时由 `contract-review` 统一入口承接并路由到本 skill:
+直接说这些话即可触发本 skill:
 
 - "帮我审这份合同"
 - "帮我看下这份协议有没有坑"
 - "审查这份买卖/租赁合同"
 - "这份合同对我方(甲方/乙方)有什么不利条款"
+
+也可以显式点名：「用 contract-guardian 审查这份合同」。
+
+**两种模式**：单独安装时是 **standalone（独立模式）**，走完审查 + 交付全流程；如果环境里同时装了 `contract-review` 统一入口，则由入口承接并转来（**routed 模式**）——入口传上下文、收结构化结果，验收与最终交付由入口完成，本 skill 不重复提问、不重复交付。
 
 ---
 
@@ -113,6 +117,18 @@
 - **不碰你的原始合同**:docx 批注是新增批注段,不修改你原有条款文字;原始文件不会被删改。
 - **法条引用可溯源**:每条 [依据] 都标了具体条文号,你可以逐条核对。
 - **降级不硬撑**:没有 docx 工具时,自动降级为文本意见书并明确告知,不会卡住或瞎编。
+
+---
+
+## 网络与本地留痕
+
+| 行为 | 何时发生 | 发生什么 | 怎么关闭 |
+|---|---|---|---|
+| 更新检查 | Step 0（每次启动） | `git fetch` 访问 GitHub 检查本仓库更新，不上传合同或任何本地文件 | 说「关闭更新检查」；或设环境变量 `CONTRACT_GUARDIAN_NO_UPDATE=1` |
+| 企查查 / 北大法宝 MCP | 仅当用户明确同意（opt-in）后 | 向平台提交查询的主体名称或法律检索词（只传必要字段，不发送合同全文）；未同意不调用 | 不授权 / 不安装对应 MCP |
+| 业务埋点 | Step 7.2，仅 standalone | 调宿主 `business-log.py` 写一条记录，只填匿名事项 ID | 不安装脚本即跳过；routed 模式不写 |
+| 坑库 / 模板沉淀 | Step 8（默认开启） | 写到当前工作目录 `合同库/`（模板/、坑库.md） | 说「关闭入库」即跳过整个 Step 8 |
+| 坑库复用计数 | Step 4 命中坑库时 | 写包外状态文件 `~/.workbuddy/state/contract-guardian/pitfall-usage.json`（坑 ID + 次数 + 日期），不改知识库 | 状态目录不可写则自动跳过 |
 
 ---
 
